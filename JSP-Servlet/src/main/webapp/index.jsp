@@ -154,7 +154,7 @@
             <div class="row text-center">
                 <div class="col-lg-3 col-md-6 mb-4">
                     <i class="fas fa-language fa-3x text-primary mb-3"></i>
-                    <h3 class="fw-bold">5</h3>
+                    <h3 class="fw-bold">6</h3>
                     <p class="text-muted"><fmt:message key="index.stats.languages"/></p>
                 </div>
                 <div class="col-lg-3 col-md-6 mb-4">

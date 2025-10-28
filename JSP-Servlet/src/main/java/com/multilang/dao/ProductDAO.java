@@ -325,4 +325,58 @@ public class ProductDAO {
             e.printStackTrace();
         }
     }
+
+    public List<Product> searchProducts(String searchTerm, String languageId) {
+        List<Product> products = new ArrayList<>();
+        String sql = """
+            SELECT 
+                p.ProductID,
+                p.Price,
+                p.Weight,
+                p.ProductCategoryID,
+                pt.ProductName,
+                pt.ProductDescription,
+                pct.CategoryName,
+                pc.CanBeShipped
+            FROM Product p
+            LEFT JOIN ProductTranslation pt ON p.ProductID = pt.ProductID AND pt.LanguageID = ?
+            LEFT JOIN ProductCategory pc ON p.ProductCategoryID = pc.ProductCategoryID
+            LEFT JOIN ProductCategoryTranslation pct ON pc.ProductCategoryID = pct.ProductCategoryID AND pct.LanguageID = ?
+            WHERE pt.ProductName LIKE ? OR pt.ProductDescription LIKE ? OR pct.CategoryName LIKE ?
+            ORDER BY p.ProductID
+            """;
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            String searchPattern = "%" + searchTerm + "%";
+            pstmt.setString(1, languageId);
+            pstmt.setString(2, languageId);
+            pstmt.setString(3, searchPattern);
+            pstmt.setString(4, searchPattern);
+            pstmt.setString(5, searchPattern);
+            
+            ResultSet rs = pstmt.executeQuery();
+            while (rs.next()) {
+                Product product = new Product();
+                product.setProductId(rs.getInt("ProductID"));
+                product.setPrice(rs.getBigDecimal("Price"));
+                product.setWeight(rs.getBigDecimal("Weight"));
+                product.setProductName(rs.getString("ProductName"));
+                product.setProductDescription(rs.getString("ProductDescription"));
+                
+                ProductCategory category = new ProductCategory();
+                category.setProductCategoryId(rs.getInt("ProductCategoryID"));
+                category.setCategoryName(rs.getString("CategoryName"));
+                category.setCanBeShipped(rs.getBoolean("CanBeShipped"));
+                
+                product.setProductCategory(category);
+                products.add(product);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
+        return products;
+    }
 }

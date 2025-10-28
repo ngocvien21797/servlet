@@ -3,8 +3,7 @@ package com.multilang.model;
 public class ProductCategory {
     private int productCategoryId;
     private boolean canBeShipped;
-    private String categoryName; // From translation table
-
+    private String categoryName;
     // Constructors
     public ProductCategory() {}
 

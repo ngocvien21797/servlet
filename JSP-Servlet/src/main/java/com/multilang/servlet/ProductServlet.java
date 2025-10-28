@@ -47,6 +47,9 @@ public class ProductServlet extends HttpServlet {
                 case "list":
                     listProducts(request, response, languageId);
                     break;
+                case "search":
+                    searchProducts(request, response, languageId);
+                    break;
                 case "detail":
                     showProductDetail(request, response, languageId);
                     break;
@@ -105,6 +108,28 @@ public class ProductServlet extends HttpServlet {
         request.setAttribute("products", products);
         request.setAttribute("languages", languages);
         request.setAttribute("currentLang", languageId);
+        
+        request.getRequestDispatcher("/WEB-INF/jsp/product-list.jsp").forward(request, response);
+    }
+
+    private void searchProducts(HttpServletRequest request, HttpServletResponse response, String languageId)
+            throws ServletException, IOException {
+        
+        String searchTerm = request.getParameter("q");
+        List<Product> products;
+        List<Language> languages = productDAO.getAllLanguages();
+        
+        if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+            products = productDAO.searchProducts(searchTerm.trim(), languageId);
+            request.setAttribute("searchTerm", searchTerm.trim());
+        } else {
+            products = productDAO.getAllProductsWithTranslation(languageId);
+        }
+        
+        request.setAttribute("products", products);
+        request.setAttribute("languages", languages);
+        request.setAttribute("currentLang", languageId);
+        request.setAttribute("isSearch", true);
         
         request.getRequestDispatcher("/WEB-INF/jsp/product-list.jsp").forward(request, response);
     }

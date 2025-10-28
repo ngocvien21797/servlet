@@ -99,6 +99,51 @@
             </div>
         </div>
 
+        <!-- Search Bar -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <form method="GET" action="products" class="d-flex">
+                            <input type="hidden" name="action" value="search">
+                            <input type="hidden" name="lang" value="${currentLang}">
+                            <div class="input-group">
+                                <span class="input-group-text bg-primary text-white">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       name="q" 
+                                       placeholder="<fmt:message key="search.placeholder"/>" 
+                                       value="${searchTerm}"
+                                       autocomplete="off">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search me-2"></i><fmt:message key="search.button"/>
+                                </button>
+                                <c:if test="${isSearch}">
+                                    <a href="products?lang=${currentLang}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-times me-2"></i><fmt:message key="search.clear"/>
+                                    </a>
+                                </c:if>
+                            </div>
+                        </form>
+                        <c:if test="${isSearch}">
+                            <div class="mt-3">
+                                <h6 class="text-muted mb-0">
+                                    <fmt:message key="search.results"/>: 
+                                    <span class="text-primary fw-bold">
+                                        <fmt:message key="search.found">
+                                            <fmt:param value="${products.size()}"/>
+                                        </fmt:message>
+                                    </span>
+                                </h6>
+                            </div>
+                        </c:if>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Statistics -->
         <div class="row mb-4">
             <div class="col-md-4">
@@ -228,12 +273,21 @@
         <c:if test="${empty products}">
             <div class="row">
                 <div class="col-12 text-center py-5">
-                    <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
-                    <h3 class="text-muted"><fmt:message key="noProducts.title"/></h3>
-                    <p class="text-muted"><fmt:message key="noProducts.subtitle"/></p>
-                    <a href="products?action=add" class="btn btn-primary btn-lg">
-                        <i class="fas fa-plus me-2"></i><fmt:message key="addFirstProduct"/>
-                    </a>
+                    <c:choose>
+                        <c:when test="${isSearch}">
+                            <i class="fas fa-search fa-5x text-muted mb-3"></i>
+                            <h3 class="text-muted"><fmt:message key="search.noResults"/></h3>
+                            <p class="text-muted">Try searching with different keywords or <a href="products?lang=${currentLang}">view all products</a></p>
+                        </c:when>
+                        <c:otherwise>
+                            <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
+                            <h3 class="text-muted"><fmt:message key="noProducts.title"/></h3>
+                            <p class="text-muted"><fmt:message key="noProducts.subtitle"/></p>
+                            <a href="products?action=add" class="btn btn-primary btn-lg">
+                                <i class="fas fa-plus me-2"></i><fmt:message key="addFirstProduct"/>
+                            </a>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </div>
         </c:if>
